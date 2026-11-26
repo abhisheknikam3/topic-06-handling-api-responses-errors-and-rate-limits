@@ -1,0 +1,80 @@
+{
+  "name": "Global Error Handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "e6b06001-0001-4000-8000-000000000001",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        160,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "fields": {
+          "values": [
+            {
+              "name": "failedWorkflowId",
+              "stringValue": "={{ $json.workflow.id || 'wf-main-topic-06' }}"
+            },
+            {
+              "name": "failedWorkflowName",
+              "stringValue": "={{ $json.workflow.name || 'N8N Error Handling & Pagination Loop Workflow' }}"
+            },
+            {
+              "name": "failedNode",
+              "stringValue": "={{ $json.execution.error.node.name || 'Call Flaky API' }}"
+            },
+            {
+              "name": "errorMessage",
+              "stringValue": "={{ $json.execution.error.message || '500 Internal Server Error' }}"
+            },
+            {
+              "name": "executionTimestamp",
+              "stringValue": "={{ $now.toISOString() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e6b06001-0002-4000-8000-000000000002",
+      "name": "Format Error Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        380,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Format Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {
+    "Format Error Alert": [
+      {
+        "json": {
+          "failedWorkflowId": "wf-main-topic-06",
+          "failedWorkflowName": "N8N Error Handling & Pagination Loop Workflow",
+          "failedNode": "Call Flaky API",
+          "errorMessage": "500 Internal Server Error - Transient Gateway Timeout",
+          "executionTimestamp": "2026-11-26T12:00:00.000Z"
+        }
+      }
+    ]
+  }
+}
