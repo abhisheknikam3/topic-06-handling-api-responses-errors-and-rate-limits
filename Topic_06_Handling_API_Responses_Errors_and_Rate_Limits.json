@@ -1,74 +1,95 @@
 {
-  "name": "N8N Error Handling & Pagination Loop Workflow",
+  "name": "Topic 6 - API Responses, Errors, and Rate Limits",
   "nodes": [
     {
       "parameters": {},
-      "id": "e6a06001-0001-4000-8000-000000000001",
+      "id": "bb9825cc-284d-450e-969e-e2866ddd718b",
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        160,
-        300
+        240,
+        -112
       ]
     },
     {
       "parameters": {
-        "method": "GET",
-        "url": "https://jsonplaceholder.typicode.com/invalid-route-9988",
+        "url": "https://postman-echo.com/status/500",
         "options": {}
       },
-      "id": "e6a06001-0002-4000-8000-000000000002",
+      "id": "fd4b17b5-42e5-4646-af63-3038c17f73fc",
       "name": "Call Flaky API",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        380,
-        180
+        528,
+        -336
       ],
-      "onError": "continueRegularOutput",
       "retryOnFail": true,
       "maxTries": 3,
-      "waitBetweenTries": 2000
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "mode": "manual",
-        "fields": {
-          "values": [
+        "url": "https://jsonplaceholder.typicode.com/invalid-route-9988",
+        "options": {}
+      },
+      "id": "b20f826e-7385-492c-a073-9be46b6b7287",
+      "name": "Call Flaky API (404 Bypass)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        528,
+        -176
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
             {
+              "id": "b2000000-0000-4000-8000-000000000001",
               "name": "currentPage",
-              "type": "number",
-              "numberValue": 1
+              "value": 1,
+              "type": "number"
             }
           ]
         },
         "options": {}
       },
-      "id": "e6a06001-0003-4000-8000-000000000003",
+      "id": "2bca19b3-ac05-4299-b523-f77ea9a4ab7c",
       "name": "Initialize Page",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        380,
-        420
+        528,
+        64
       ]
     },
     {
       "parameters": {
-        "method": "GET",
         "url": "=https://reqres.in/api/users?page={{ $json.currentPage }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "reqres_41a1a235cfaf47eaad17974602d9ef8a"
+            }
+          ]
+        },
         "options": {}
       },
-      "id": "e6a06001-0004-4000-8000-000000000004",
+      "id": "19cb5d69-a585-49fe-a4a7-2fb0c1041c53",
       "name": "Fetch User Page",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        600,
-        420
-      ],
-      "onError": "continueRegularOutput"
+        800,
+        64
+      ]
     },
     {
       "parameters": {
@@ -81,8 +102,8 @@
           },
           "conditions": [
             {
-              "id": "78a1bc2d-34e5-4f6a-8b9c-0123456789ab",
-              "leftValue": "={{ ($json.data && $json.data.length) || 0 }}",
+              "id": "c3000000-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.data.length }}",
               "rightValue": 0,
               "operator": {
                 "type": "number",
@@ -90,12 +111,12 @@
               }
             },
             {
-              "id": "89b2cd3e-45f6-4a7b-9c0d-123456789abc",
-              "leftValue": "={{ $json.page || 1 }}",
+              "id": "c3000000-0000-4000-8000-000000000002",
+              "leftValue": "={{ $json.page }}",
               "rightValue": 5,
               "operator": {
                 "type": "number",
-                "operation": "lte"
+                "operation": "lt"
               }
             }
           ],
@@ -103,71 +124,76 @@
         },
         "options": {}
       },
-      "id": "e6a06001-0005-4000-8000-000000000005",
-      "name": "If Has More Users",
+      "id": "a713c01a-6eaa-495d-a86c-52fca50ef250",
+      "name": "Has More Data? (max 5 pages)",
       "type": "n8n-nodes-base.if",
-      "typeVersion": 2,
+      "typeVersion": 2.2,
       "position": [
-        820,
-        420
+        1056,
+        64
       ]
     },
     {
       "parameters": {
-        "mode": "manual",
-        "fields": {
-          "values": [
+        "assignments": {
+          "assignments": [
             {
+              "id": "b2000000-0000-4000-8000-000000000002",
               "name": "currentPage",
-              "type": "number",
-              "numberValue": "={{ Number($json.page || $('Fetch User Page').item.json.page || 1) + 1 }}"
+              "value": "={{ $json.page + 1 }}",
+              "type": "number"
             }
           ]
         },
         "options": {}
       },
-      "id": "e6a06001-0006-4000-8000-000000000006",
+      "id": "7bec2280-a35a-4757-828a-6045c5a5bc5b",
       "name": "Increment Page",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1040,
-        340
+        1312,
+        -32
       ]
     },
     {
       "parameters": {
-        "amount": 1,
-        "unit": "seconds"
+        "amount": 1
       },
-      "id": "e6a06001-0007-4000-8000-000000000007",
-      "name": "Wait Rate Limit Pacing",
+      "id": "5621739a-fcc8-48b5-8c66-351edf77ca6d",
+      "name": "Wait",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        820,
-        240
+        1552,
+        -32
       ],
-      "webhookId": "9b12c34d-56e7-4f8a-9b0c-123456789def"
+      "webhookId": "d4000000-0000-4000-8000-000000000001"
     },
     {
       "parameters": {},
-      "id": "e6a06001-0008-4000-8000-000000000008",
-      "name": "Loop Complete (No-Op)",
+      "id": "0bd7791c-dcaf-4be2-9373-9ce9ce87ca3e",
+      "name": "Loop Complete",
       "type": "n8n-nodes-base.noOp",
       "typeVersion": 1,
       "position": [
-        1040,
-        520
+        1312,
+        160
       ]
     }
   ],
+  "pinData": {},
   "connections": {
     "Manual Trigger": {
       "main": [
         [
           {
             "node": "Call Flaky API",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Call Flaky API (404 Bypass)",
             "type": "main",
             "index": 0
           },
@@ -194,14 +220,14 @@
       "main": [
         [
           {
-            "node": "If Has More Users",
+            "node": "Has More Data? (max 5 pages)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "If Has More Users": {
+    "Has More Data? (max 5 pages)": {
       "main": [
         [
           {
@@ -212,7 +238,7 @@
         ],
         [
           {
-            "node": "Loop Complete (No-Op)",
+            "node": "Loop Complete",
             "type": "main",
             "index": 0
           }
@@ -223,14 +249,14 @@
       "main": [
         [
           {
-            "node": "Wait Rate Limit Pacing",
+            "node": "Wait",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Wait Rate Limit Pacing": {
+    "Wait": {
       "main": [
         [
           {
@@ -242,64 +268,16 @@
       ]
     }
   },
+  "active": false,
   "settings": {
-    "errorWorkflow": "Global Error Handler"
+    "executionOrder": "v1",
+    "binaryMode": "separate"
   },
-  "pinData": {
-    "Call Flaky API": [
-      {
-        "json": {
-          "error": {
-            "message": "404 - \"{}\"",
-            "name": "AxiosError",
-            "statusCode": 404,
-            "status": "NOT_FOUND"
-          }
-        }
-      }
-    ],
-    "Initialize Page": [
-      {
-        "json": {
-          "currentPage": 1
-        }
-      }
-    ],
-    "Fetch User Page": [
-      {
-        "json": {
-          "page": 2,
-          "per_page": 6,
-          "total": 12,
-          "total_pages": 2,
-          "data": [
-            {
-              "id": 7,
-              "email": "michael.lawson@reqres.in",
-              "first_name": "Michael",
-              "last_name": "Lawson"
-            },
-            {
-              "id": 8,
-              "email": "lindsay.ferguson@reqres.in",
-              "first_name": "Lindsay",
-              "last_name": "Ferguson"
-            }
-          ]
-        }
-      }
-    ],
-    "Loop Complete (No-Op)": [
-      {
-        "json": {
-          "page": 3,
-          "per_page": 6,
-          "total": 12,
-          "total_pages": 2,
-          "data": [],
-          "status": "PAGINATION_COMPLETED_SUCCESSFULLY"
-        }
-      }
-    ]
-  }
+  "versionId": "687ec508-622e-4d60-bb18-522b64886389",
+  "meta": {
+    "instanceId": "a03c7678428ef19ededbf912f16f7d5798ec7b9ab4c17f2a2def6a9e791e7215"
+  },
+  "nodeGroups": [],
+  "id": "7Pn7kZRM4nD5CDcg",
+  "tags": []
 }
